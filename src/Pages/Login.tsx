@@ -23,6 +23,7 @@ const LoginPage: React.FC = () => {
     setError("");
     try {
       const res = await login({ username: email, password }).unwrap();
+      console.log(res)
       dispatch(setCredentials({ token: res.token, user: res.user }));
       navigate("/");
     } catch (err: any) {
@@ -35,6 +36,9 @@ const LoginPage: React.FC = () => {
     <Helmet>
       <title>{t("login")}</title>
       <link rel="canonical" href="https://umuzikigatolika.com/login" />
+      <meta property="og:title" content="Popular Catholic Songs – Umuziki Gatolika" />
+        <meta property="og:description" content="Discover Catholic songs and choirs from Rwanda." />
+        <meta property="og:url" content="https://umuzikigatolika.com/login" />
       <meta
         name="description"
         content={t("loginDescription")}

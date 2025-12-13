@@ -10,7 +10,8 @@ import {
   Dropdown,
   Modal,
   Carousel,
-  Spinner,
+  
+  Placeholder,
 } from "react-bootstrap";
 import EventUploadForm from "../components/UploadPageComponents/EventUploadForm";
 import TrendingSongForm from "../components/UploadPageComponents/TrendingSongForm";
@@ -23,18 +24,17 @@ import {
 } from "../services/uploadApi";
 import { useNavigate } from "react-router-dom";
 import { Helmet } from "react-helmet-async";
-export default function UploadPage() {
-  const [key, setKey] = useState<string>("events");
-  const [showModal, setShowModal] = useState(false);
-  const [uploadType, setUploadType] = useState<string>("");
 
+export default function UploadPage() {
+  const [key, setKey] = useState("events");
+  const [showModal, setShowModal] = useState(false);
+  const [uploadType, setUploadType] = useState("");
+  const [youtubeData, setYoutubeData] = useState([]);
+
+  const navigate = useNavigate();
   const { data: events, isLoading: eventLoading } = useGetEventsQuery();
   const { data: trendingSongs, isLoading: trendingLoading } =
     useGetTrendingSongsQuery();
-  const navigate = useNavigate();
-  const [youtubeData, setYoutubeData] = useState<
-    { link: string; title: string; thumbnail: string }[]
-  >([]);
 
   const handleOpenModal = (type: string) => {
     if (!localStorage.getItem("token")) {
@@ -51,72 +51,159 @@ export default function UploadPage() {
     setUploadType("");
   };
 
-  // Fetch YouTube metadata (title + thumbnail) safely outside the map
+  /** --- Fetch YouTube Preview --- */
   useEffect(() => {
-    if (trendingSongs?.trending?.length > 0) {
-      const fetchData = async () => {
-        const results: { link: string; title: string; thumbnail: string }[] =
-          [];
+    if (trendingSongs?.trending?.length) {
+      const fetchMeta = async () => {
+        const results: any = [];
 
-        for (const song of trendingSongs.trending) {
-          const videoIdMatch = song.link.match(
-            /(?:youtube\.com\/(?:[^\/\n\s]+\/\S+\/|(?:v|e(?:mbed)?)\/|.*[?&]v=)|youtu\.be\/)([a-zA-Z0-9_-]{11})/
+        for (const item of trendingSongs.trending) {
+          const idMatch = item.link.match(
+            /(?:v=|youtu\.be\/)([A-Za-z0-9_-]{11})/
           );
-          const videoId = videoIdMatch ? videoIdMatch[1] : null;
+          const videoId = idMatch ? idMatch[1] : null;
 
-          if (videoId) {
-            try {
-              const res = await fetch(
-                `https://www.youtube.com/oembed?url=https://www.youtube.com/watch?v=${videoId}&format=json`
-              );
-              const data = await res.json();
-              results.push({
-                link: song.link,
-                title: data.title,
-                thumbnail: `https://img.youtube.com/vi/${videoId}/hqdefault.jpg`,
-              });
-            } catch {
-              results.push({
-                link: song.link,
-                title: "Unknown Video",
-                thumbnail: "https://via.placeholder.com/600x400?text=Video",
-              });
-            }
+          if (!videoId) continue;
+
+          try {
+            const res = await fetch(
+              `https://www.youtube.com/oembed?url=https://www.youtube.com/watch?v=${videoId}&format=json`
+            );
+            const meta = await res.json();
+
+            results.push({
+              link: item.link,
+              title: meta?.title || "Unknown Title",
+              thumbnail: `https://img.youtube.com/vi/${videoId}/hqdefault.jpg`,
+            });
+          } catch {
+            results.push({
+              link: item.link,
+              title: "Unknown Title",
+              thumbnail: "https://via.placeholder.com/400x250?text=Unavailable",
+            });
           }
         }
-
         setYoutubeData(results);
       };
-
-      fetchData();
+      fetchMeta();
+    } else {
+      setYoutubeData([]);
     }
   }, [trendingSongs]);
+
+  const renderEventCarousel = () => {
+    if (eventLoading) {
+      return (
+        <Placeholder as={Carousel} animation="glow" className="mb-4">
+          <Placeholder style={{ height: "360px" }} />
+        </Placeholder>
+      );
+    }
+
+    if (!events?.events?.length) {
+      return <p className="text-muted">No upcoming events at the moment.</p>;
+    }
+
+    return (
+      <Carousel
+        variant="dark"
+        controls={true}
+        interval={4000}
+        className="rounded-4 shadow-sm overflow-hidden"
+      >
+        {events.events.map((event: any) => (
+          <Carousel.Item key={event.id}>
+            <Image
+              src={event.thumbnail}
+              alt={event.title}
+              className="d-block w-100"
+              style={{ height: "360px", objectFit: "cover" }}
+            />
+            <Carousel.Caption className="bg-dark bg-opacity-50 rounded-3 p-3">
+              <h5 className="text-warning fw-bold">{event.title}</h5>
+              <small className="text-light">
+                <CalendarEvent className="me-2" />
+                {new Date(event.date).toLocaleDateString()} — {event.location}
+              </small>
+            </Carousel.Caption>
+          </Carousel.Item>
+        ))}
+      </Carousel>
+    );
+  };
+
+  const renderTrendingSongs = () => {
+    if (trendingLoading) {
+      return (
+        <Row className="g-4">
+          {Array.from({ length: 4 }).map((_, i) => (
+            <Col md={6} key={i}>
+              <Placeholder as={Card} animation="glow" className="h-100">
+                <Placeholder style={{ height: "210px" }} />
+                <Card.Body>
+                  <Placeholder xs={6} />
+                  <Placeholder xs={4} />
+                </Card.Body>
+              </Placeholder>
+            </Col>
+          ))}
+        </Row>
+      );
+    }
+
+    if (!youtubeData.length) {
+      return <p className="text-muted">No trending songs at the moment.</p>;
+    }
+
+    return (
+      <Row className="g-4">
+        {youtubeData.map((song: any, i: number) => (
+          <Col md={6} key={i}>
+            <Card
+              className="shadow-sm border-0 rounded-4 overflow-hidden h-100"
+              style={{ cursor: "pointer" }}
+              onClick={() => window.open(song.link, "_blank")}
+            >
+              <div className="position-relative">
+                <Image
+                  src={song.thumbnail}
+                  alt={song.title}
+                  fluid
+                  style={{ height: "210px", width: "100%", objectFit: "cover" }}
+                />
+                <PlayCircle
+                  size={50}
+                  className="position-absolute top-50 start-50 translate-middle text-white"
+                />
+              </div>
+
+              <Card.Body>
+                <Card.Title className="fw-bold fs-6">{song.title}</Card.Title>
+                <small className="text-muted">Tap to watch on YouTube</small>
+              </Card.Body>
+            </Card>
+          </Col>
+        ))}
+      </Row>
+    );
+  };
 
   return (
     <>
       <Helmet>
         <title>Uploads Dashboard - Umuziki Gatolika</title>
-        <link rel="canonical" href="https://umuzikigatolika.com/upload" />
-        <meta
-          name="description"
-          content="Upload and manage your events, trending songs, and music sheets on Umuziki Gatolika. Join our community of Catholic music enthusiasts today!"
-        />
       </Helmet>
-      <div>
+
+      <div style={{ background: "#fafafa" }}>
         <Container fluid className="py-5 px-lg-5">
-          {/* HEADER */}
-          <div className="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-3">
-            <h4
-              className="fw-bold m-0 text-warning"
-              style={{ fontSize: "1.2rem" }}
-            >
-              Uploads Dashboard
-            </h4>
+          <div className="d-flex justify-content-between align-items-center mb-4">
+            <h3 className="fw-bold text-secondary m-0">Uploads Dashboard</h3>
 
             <Dropdown align="end">
               <Dropdown.Toggle
-                variant="warning"
-                className="fw-semibold rounded-pill px-4 d-flex align-items-center"
+                variant="dark"
+                className="fw-semibold rounded-pill px-4 shadow-sm"
               >
                 <PlusLg className="me-2" />
                 Upload
@@ -137,145 +224,49 @@ export default function UploadPage() {
           </div>
 
           <Row>
-            {/* MAIN CONTENT */}
             <Col lg={8} className="mb-5">
               <Tabs
-                id="upload-tabs"
                 activeKey={key}
                 onSelect={(k) => setKey(k || "events")}
-                className="mb-4 modern-tabs"
+                className="modern-tabs mb-4"
                 fill
               >
-                <Tab eventKey="events" title="🎉 Events & 🎵 Trending Songs">
-                  {/* EVENTS CAROUSEL */}
+                <Tab eventKey="events" title="Events & Trending Songs">
                   <section className="mb-5">
-                    <h4 className="fw-bold text-warning mb-3">
-                      Upcoming Events
-                    </h4>
-
-                    {eventLoading ? (
-                      <div className="text-center py-5">
-                        <Spinner animation="border" variant="warning" />
-                      </div>
-                    ) : (
-                      <Carousel
-                        variant="dark"
-                        interval={5000}
-                        indicators={false}
-                        className="shadow-lg rounded-4 overflow-hidden"
-                      >
-                        {events?.events?.map((event: any) => (
-                          <Carousel.Item key={event.id}>
-                            <Image
-                              src={event.thumbnail}
-                              alt={event.title}
-                              className="d-block w-100"
-                              style={{
-                                height: "350px",
-                                objectFit: "cover",
-                                borderRadius: "20px",
-                              }}
-                            />
-                            <Carousel.Caption
-                              className="bg-dark bg-opacity-50 rounded-4 p-3"
-                              style={{ bottom: "30px" }}
-                            >
-                              <h5 className="text-warning fw-bold">
-                                {event.title}
-                              </h5>
-                              <p className="small mb-1">
-                                <CalendarEvent className="me-2" />
-                                {new Date(
-                                  event.date
-                                ).toLocaleDateString()} — {event.location}
-                              </p>
-                            </Carousel.Caption>
-                          </Carousel.Item>
-                        ))}
-                      </Carousel>
-                    )}
+                    <h5 className="fw-bold text-secondary mb-3">Upcoming Events</h5>
+                    {renderEventCarousel()}
                   </section>
 
-                  {/* TRENDING SONGS */}
                   <section>
-                    <h4 className="fw-bold text-warning mb-3">
-                      Trending Songs
-                    </h4>
-
-                    {trendingLoading ? (
-                      <div className="text-center py-5">
-                        <Spinner animation="border" variant="warning" />
-                      </div>
-                    ) : (
-                      <Row className="g-4">
-                        {youtubeData.map((song, index) => (
-                          <Col key={index} md={6}>
-                            <Card
-                              className="shadow-lg border-0 rounded-4 overflow-hidden h-100 position-relative"
-                              style={{ cursor: "pointer" }}
-                              onClick={() => window.open(song.link, "_blank")}
-                            >
-                              <div className="position-relative">
-                                <Image
-                                  src={song.thumbnail}
-                                  alt={song.title}
-                                  fluid
-                                  style={{
-                                    height: "200px",
-                                    width: "100%",
-                                    objectFit: "cover",
-                                    filter: "brightness(85%)",
-                                  }}
-                                />
-                                <div className="position-absolute top-50 start-50 translate-middle text-center">
-                                  <PlayCircle size={60} color="white" />
-                                </div>
-                              </div>
-                              <Card.Body>
-                                <Card.Title className="fw-bold mb-1">
-                                  {song.title}
-                                </Card.Title>
-                                <small className="text-muted">
-                                  Watch on YouTube
-                                </small>
-                              </Card.Body>
-                            </Card>
-                          </Col>
-                        ))}
-                      </Row>
-                    )}
+                    <h5 className="fw-bold text-secondary mb-3">Trending Songs</h5>
+                    {renderTrendingSongs()}
                   </section>
                 </Tab>
               </Tabs>
             </Col>
 
-            {/* SIDEBAR */}
             <Col lg={4}>
-              <Card className="shadow-lg border-0 rounded-4 p-4 mb-4">
-                <Card.Title className="fw-bold text-warning">
-                  Recent Uploads
-                </Card.Title>
-                <ul className="list-unstyled mt-3 small">
+              <Card className="shadow-sm border-0 rounded-4 p-4 mb-4">
+                <Card.Title className="fw-bold text-secondary">Recent Uploads</Card.Title>
+                <ul className="list-unstyled mt-3 small text-muted">
                   <li>🎶 Ave Maria - Kigali Choir</li>
                   <li>🎉 Youth Mass Event</li>
                   <li>📜 Gloria Sheet Uploaded</li>
                 </ul>
               </Card>
 
-              <Card className="shadow-lg border-0 rounded-4 p-4">
-                <Card.Title className="fw-bold text-warning">Tips</Card.Title>
+              <Card className="shadow-sm border-0 rounded-4 p-4">
+                <Card.Title className="fw-bold text-secondary">Tips</Card.Title>
                 <p className="text-muted small mt-3">
-                  Make sure to provide valid YouTube links — titles and
-                  thumbnails will be automatically fetched for you.
+                  Use valid YouTube links — title and thumbnail are fetched automatically.
                 </p>
               </Card>
             </Col>
           </Row>
 
-          {/* UPLOAD MODAL */}
           <Modal show={showModal} onHide={handleCloseModal} centered size="lg">
             <Modal.Header closeButton>
-              <Modal.Title className="fw-bold text-warning">
+              <Modal.Title className="fw-bold text-secondary">
                 {uploadType === "event"
                   ? "Upload Event"
                   : uploadType === "song"
@@ -283,6 +274,7 @@ export default function UploadPage() {
                   : "Upload Music Sheet"}
               </Modal.Title>
             </Modal.Header>
+
             <Modal.Body>
               {uploadType === "event" && <EventUploadForm />}
               {uploadType === "song" && <TrendingSongForm />}

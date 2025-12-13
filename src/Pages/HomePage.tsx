@@ -15,6 +15,9 @@ export default function HomePage() {
     <Helmet>
       <title>Home - Umuziki Gatolika</title>
       <link rel="canonical" href="https://umuzikigatolika.com/" />
+      <meta property="og:title" content="Popular Catholic Songs  Umuziki Gatolika" />
+        <meta property="og:description" content="Discover Catholic songs and choirs from Rwanda." />
+        <meta property="og:url" content="https://umuzikigatolika.com" />
       <meta
         name="description"
         content="Discover Umuziki Gatolika, the premier platform for Catholic music enthusiasts. Explore, share, and celebrate sacred music with our vibrant community."

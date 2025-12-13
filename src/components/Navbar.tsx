@@ -18,11 +18,17 @@ import {
   FaBars,
   FaMoon,
   FaSun,
+ 
+  FaFileAudio,
+ 
+  
+  FaRegGrinSquintTears,
 } from "react-icons/fa";
 import { useTranslation } from "react-i18next";
 import { logout } from "../services/Slices/AuthSlice";
 import type { RootState, AppDispatch } from "../store";
 import { AppContext } from "../utils/AppContext";
+import NotificationBell from "../utils/NotificationBell";
 
 const Navbar: React.FC = () => {
   const { t, i18n } = useTranslation();
@@ -34,11 +40,17 @@ const Navbar: React.FC = () => {
   const [showSidebar, setShowSidebar] = useState(false);
 
   const navItems = [
-    { name: t("home"), path: "/", icon: <FaHome /> },
-    { name: t("sheets"), path: "/sheets", icon: <FaMusic /> },
-    { name: t("upload"), path: "/upload", icon: <FaCloudUploadAlt /> },
-    { name: t("community"), path: "/community", icon: <FaUsers /> },
-  ];
+  { name: t("home"), path: "/", icon: <FaHome /> },
+  { name: t("sheets"), path: "/sheets", icon: <FaMusic /> },
+
+  auth?.user?.is_staff
+    ? { name: t("requests"), path: "/requests", icon: <FaRegGrinSquintTears /> }
+    : { name: t("requestAudio"), path: "/request_audio", icon: <FaFileAudio /> },
+
+  { name: t("upload"), path: "/upload", icon: <FaCloudUploadAlt /> },
+  { name: t("community"), path: "/community", icon: <FaUsers /> },
+];
+
 
   const handleLogout = () => {
     dispatch(logout());
@@ -102,7 +114,7 @@ const Navbar: React.FC = () => {
             >
               {theme === "light" ? <FaMoon /> : <FaSun />}
             </Button>
-
+              <NotificationBell />
             {/* Auth */}
             {auth.token ? (
               <Dropdown align="end">
@@ -123,6 +135,9 @@ const Navbar: React.FC = () => {
                 <Dropdown.Menu>
                   <Dropdown.Item as={Link} to="/profile">
                     {t("profile")}
+                  </Dropdown.Item>
+                  <Dropdown.Item as={Link} to="/myrequest">
+                    {t("AudioRequests")}
                   </Dropdown.Item>
                   <Dropdown.Item as={Link} to="/settings">
                     {t("settings")}
@@ -172,7 +187,7 @@ const Navbar: React.FC = () => {
         >
           <FaBars size={22} />
         </Button>
-
+         <NotificationBell />
         {/* Center: Brand */}
         <Link
           to="/"
@@ -199,6 +214,9 @@ const Navbar: React.FC = () => {
               <Dropdown.Item as={Link} to="/profile">
                 {t("profile")}
               </Dropdown.Item>
+              <Dropdown.Item as={Link} to="/myrequest">
+                    {t("AudioRequests")}
+                  </Dropdown.Item>
               <Dropdown.Item as={Link} to="/settings">
                 {t("settings")}
               </Dropdown.Item>

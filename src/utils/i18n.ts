@@ -50,7 +50,7 @@ const resources = {
       appStore: "Ios(Iphone)",
       playStore: "Android",
       noCategories: "No categories found",
-      back: "Back",
+      
       searchSongs: "Search songs by title or composer...",
       loadingSongs: "Loading songs...",
       noSongsFound: "No songs found in this category.",
@@ -84,8 +84,24 @@ const resources = {
       iAmMusician: "I am a musician",
       profilePicture: "Profile Picture (optional)",
       creatingAccount: "Creating Account...",
-
+      requestAudio: "Request Audio",
+      AudioRequests:"My Audio Requests",
       alreadyAccount: "Already have an account?",
+      songTitle: "Song Title",
+      composer: "Composer",
+      voiceStyle: "Voice Style",
+      sheetFile: "Sheet File (PDF)",
+      next: "Next →",
+      back: "← Back",
+      confirm: "Confirm →",
+      proceedToPayment: "Proceed to Payment",
+      totalPrice: "Total Price",
+      pages: "Pages",
+      song: "Song",
+      submissionSuccess: "Your voice request has been submitted!",
+      noMatchFound: "No match found — you can upload a sheet manually.",
+      requestVoice: "Request a Custom Voice",
+      submitDetails: "Submit your song details and get a professional voice recording.",
       footer: {
         title: "Umuziki Gatolika",
         description:
@@ -155,7 +171,7 @@ const resources = {
       appStore: "Android",
       playStore: "Ios(Iphone)",
       noCategories: "Nta cyiciro kibonetse",
-      back: "Subira inyuma",
+     
       searchSongs: "Shakisha indirimbo...",
       loadingSongs: "Birimo gupakirwa...",
       noSongsFound: "Nta ndirimbo ibonetse muri iki gice.",
@@ -191,7 +207,23 @@ const resources = {
       creatingAccount: "Kurema konti...",
 
       alreadyAccount: "Ufite konti?",
-
+      requestAudio:" Saba Odiyo",
+      AudioRequests:"Odiyo nasabye",
+      songTitle: "Izina ry'indirimbo",
+      composer: "Uwanditse indirimbo",
+      voiceStyle: "Ubwoko bw'Ijwi",
+      sheetFile: "Kopi y'indirimbo (PDF)",
+      next: "Komeza →",
+      back: "← Subira Inyuma",
+      confirm: "Emeza →",
+      proceedToPayment: "Komeza kwishyura",
+      totalPrice: "Igiciro cyose",
+      pages: "umubare w'impapuro",
+      song: "Indirimbo",
+      submissionSuccess: "Ubusabe bwawe bwatanzwe!",
+      noMatchFound: "Indirimbo ntibonetse — ushobora kohereza Kopi aha hasi .",
+      requestVoice: "Saba Ijwi Rihariye",
+      submitDetails: "Tanga amakuru y'indirimbo ushaka ubone indirimbo muburyo bw'amajwi.",
       footer: {
         title: "Umuziki Gatolika",
         description:
@@ -265,7 +297,7 @@ const resources = {
       playStore: "Android",
       noCategories: "Aucune catégorie trouvée",
 
-      back: "Retour",
+     
       searchSongs: "Rechercher des chansons...",
       loadingSongs: "Chargement des chansons...",
       noSongsFound: "Aucune chanson trouvée dans cette catégorie.",
@@ -300,8 +332,24 @@ const resources = {
       iAmMusician: "Je suis musicien",
       profilePicture: "Photo de profil (optionnel)",
       creatingAccount: "Création du compte...",
-
+      requestAudio: "Demander un Audio",
+      AudioRequests:"Mes demandes audio",
       alreadyAccount: "Vous avez déjà un compte?",
+      songTitle: "Titre de la chanson",
+      composer: "Compositeur",
+      voiceStyle: "Style de Voix",
+      sheetFile: "Fichier de Partition (PDF)",
+      next: "Suivant →",
+      back: "← Retour",
+      confirm: "Confirmer →",
+      proceedToPayment: "Procéder au paiement",
+      totalPrice: "Prix Total",
+      pages: "Pages",
+      song: "Chanson",
+      submissionSuccess: "Votre demande vocale a été soumise !",
+      noMatchFound: "Aucune correspondance trouvée — vous pouvez télécharger une partition manuellement.",
+      requestVoice: "Demander une voix personnalisée",
+      submitDetails: "Soumettez les détails de votre chanson et obtenez un enregistrement vocal professionnel.",
 
       footer: {
         title: "Umuziki Gatolika",
@@ -330,8 +378,8 @@ const resources = {
 
 i18n.use(initReactI18next).init({
   resources,
-  lng: localStorage.getItem("language") || "en",
-  fallbackLng: "en",
+  lng: localStorage.getItem("language") || "rw",
+  fallbackLng: "rw",
   interpolation: { escapeValue: false },
 });
 

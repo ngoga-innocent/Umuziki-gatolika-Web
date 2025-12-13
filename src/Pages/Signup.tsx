@@ -59,14 +59,17 @@ const SignupPage = () => {
 
   return (
     <>
-    <Helmet>
-      <title>Sign Up - Umuziki Gatolika</title>
-      <link rel="canonical" href="https://umuzikigatolika.com/signup" />
-      <meta
-        name="description"
-        content="Join Umuziki Gatolika today! Create an account to explore and share Catholic music with our vibrant community."
-      />
-    </Helmet>
+      <Helmet>
+        <title>Sign Up - Umuziki Gatolika</title>
+        <link rel="canonical" href="https://umuzikigatolika.com/signup" />
+        <meta property="og:title" content="Sign Up - Umuziki Gatolika" />
+        <meta property="og:description" content="Join Umuziki Gatolika today! Create an account to explore and share Catholic music with our vibrant community." />
+        <meta property="og:url" content="https://umuzikigatolika.com/signup" />
+        <meta
+          name="description"
+          content="Join Umuziki Gatolika today! Create an account to explore and share Catholic music with our vibrant community."
+        />
+      </Helmet>
       <Container fluid className="vh-100 overflow-hidden p-0">
         {/* Animated Gradient Background */}
         <div
